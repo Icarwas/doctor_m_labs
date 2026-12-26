@@ -1,8 +1,8 @@
 package com.doctor_m_labs.item.sar;
 
 import com.doctor_m_labs.item.ModItems;
+import com.doctor_m_labs.network.InvertScreenNetwork;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -13,15 +13,11 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-import java.awt.Color;
-import java.util.List;
-
-public class SARLItem extends SAR{
+public class SARLItem extends SAR {
 
     public SARLItem(Item.Properties properties) {
         super(properties.rarity(Rarity.EPIC),
@@ -39,12 +35,34 @@ public class SARLItem extends SAR{
     }
 
     @Override
+    public ItemStack getSwitchedItem(ServerPlayer player, ItemStack currentStack, int sector) {
+        if (sector == 0) {
+            return createSwitchedStack(currentStack, ModItems.SARH);
+        } else if (sector == 1) {
+            return onSwitchI(player, currentStack);
+        } else if (sector == 2) {
+            return currentStack;
+        }
+        return ItemStack.EMPTY;
+    }
+
+    @Override
+    public ItemStack onSwitchI(ServerPlayer player, ItemStack stack) {
+        return createSwitchedStack(stack, ModItems.SARA);
+    }
+
+    @Override
+    public ItemStack onSwitchU(ServerPlayer player, ItemStack stack) {
+        return null;
+    }
+
+    @Override
     public void onSkillPressed(ServerPlayer player, ItemStack stack) {
         int cd = getSkillCooldown(stack);
         if (cd > 0) return;
         if (getEnergy(stack) < SARL_SKILL_COST) {
-            player.sendSystemMessage(Component.translatable("message.doctor_m.sar.skill_low_energy")
-                    .withStyle(ChatFormatting.RED), true);
+            player.sendOverlayMessage(Component.translatable("message.doctor_m.sar.skill_low_energy")
+                    .withStyle(ChatFormatting.RED));
             return;
         }
 
@@ -99,6 +117,8 @@ public class SARLItem extends SAR{
         player.teleportTo(targetPos.x, targetPos.y, targetPos.z);
         player.fallDistance = 0f;
 
+        InvertScreenNetwork.sendInvertScreenPacket(player, 10);
+
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0f, 1.0f);
 
@@ -118,17 +138,7 @@ public class SARLItem extends SAR{
             level.sendParticles(ParticleTypes.END_ROD, px, y, pz, 1, 0.0, 0.1, 0.0, 0.0);
         }
         level.sendParticles(
-                player, ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFFF),true,true,x, y, z,1,0.0, 0.0, 0.0,1.0);
+                player, ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFFF), true, true, x, y, z, 1, 0.0, 0.0, 0.0, 1.0);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, x, y, z, 8, 0.3, 0.2, 0.3, 0.05);
-    }
-
-
-
-
-    private static void copyCustomData(ItemStack from, ItemStack to) {
-        CustomData data = from.get(DataComponents.CUSTOM_DATA);
-        if (data != null) {
-            to.set(DataComponents.CUSTOM_DATA, CustomData.of(data.copyTag()));
-        }
     }
 }

@@ -13,9 +13,13 @@ public final class ModKeyBindings {
                     Identifier.fromNamespaceAndPath("doctor_m_labs", "main")
             );
 
+    public static final int SWITCH_WEAPON_KEY_CODE = InputConstants.KEY_G;
+
     public static KeyMapping SKILL_KEY;
     public static KeyMapping CORE_KEY;
-    public static KeyMapping SWITCH_KEY;
+    public static KeyMapping SWITCH_WEAPON_KEY;
+    public static KeyMapping SWITCH_I_KEY;
+    public static KeyMapping SWITCH_U_KEY;
 
     public static void register() {
         SKILL_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping(
@@ -32,10 +36,24 @@ public final class ModKeyBindings {
                 CATEGORY
         ));
 
-        SWITCH_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.doctor_m_labs.switch",
+        SWITCH_WEAPON_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.doctor_m_labs.switch_weapon",
                 InputConstants.Type.KEYBOARD,
-                InputConstants.KEY_G,
+                SWITCH_WEAPON_KEY_CODE,
+                CATEGORY
+        ));
+
+        SWITCH_I_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.doctor_m_labs.sar_switch_i",
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_I,
+                CATEGORY
+        ));
+
+        SWITCH_U_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.doctor_m_labs.sar_switch_u",
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_U,
                 CATEGORY
         ));
     }

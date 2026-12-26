@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.CustomData;
@@ -20,14 +21,30 @@ import java.util.List;
 
 public class SARHItem extends SAR{
 
-    public SARHItem() {
-        super(new Properties().rarity(Rarity.EPIC),
+    public SARHItem(Item.Properties properties) {
+        super(properties.rarity(Rarity.EPIC),
                 "SAR-07H",
                 30f,
                 1.2f,
                 10000,
                 0.90f,
                 "message.doctor_m.sarh.description");
+    }
+
+    @Override
+    public ItemStack getSwitchedItem(ServerPlayer player, ItemStack currentStack, int sector) {
+        if (sector == 0) {
+            return currentStack;
+        } else if (sector == 1) {
+            return onSwitchU(player, currentStack);
+        } else if (sector == 2) {
+            return createSwitchedStack(currentStack, ModItems.SARL);
+        }
+        return ItemStack.EMPTY;
+    }
+
+    public ItemStack onSwitchU(ServerPlayer player, ItemStack stack) {
+        return createSwitchedStack(stack, ModItems.SARA);
     }
 
     @Override

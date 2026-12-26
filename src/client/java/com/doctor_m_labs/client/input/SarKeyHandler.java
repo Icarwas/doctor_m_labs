@@ -1,13 +1,14 @@
 package com.doctor_m_labs.client.input;
 
+import com.doctor_m_labs.client.screen.WeaponSwitchScreen;
 import com.doctor_m_labs.network.SarActionPayload;
+import com.doctor_m_labs.network.SarSwitchPayload;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
 
 public final class SarKeyHandler {
     private SarKeyHandler() {}
-
-    private static int switchSector = 0;
 
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -21,11 +22,17 @@ public final class SarKeyHandler {
                 ClientPlayNetworking.send(new SarActionPayload(SarActionPayload.ACTION_CORE, 0));
             }
 
-            while (ModKeyBindings.SWITCH_KEY.consumeClick()) {
-                ClientPlayNetworking.send(
-                        new SarActionPayload(SarActionPayload.ACTION_SWITCH, switchSector)
-                );
-                switchSector = (switchSector + 1) % 3;
+            while (ModKeyBindings.SWITCH_WEAPON_KEY.consumeClick()) {
+                // 26.2+ 使用 gui.setScreen 打开屏幕
+                Minecraft.getInstance().gui.setScreen(new WeaponSwitchScreen());
+            }
+
+            while (ModKeyBindings.SWITCH_I_KEY.consumeClick()) {
+                ClientPlayNetworking.send(new SarSwitchPayload(SarSwitchPayload.TARGET_I));
+            }
+
+            while (ModKeyBindings.SWITCH_U_KEY.consumeClick()) {
+                ClientPlayNetworking.send(new SarSwitchPayload(SarSwitchPayload.TARGET_U));
             }
         });
     }

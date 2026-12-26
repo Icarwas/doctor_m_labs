@@ -1,15 +1,10 @@
 package com.doctor_m_labs.item.sar;
 
-import com.google.common.collect.ImmutableMultimap;
-import com.google.common.collect.Multimap;
-import mosslib.util.tooltip.ShiftTooltipInvoker; // 若已迁移可保留；否则内联 shift 逻辑
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -17,7 +12,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -27,13 +21,12 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.TooltipDisplay;
-import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-public abstract class SAR extends Item {
+public abstract class SAR extends Item implements SwitchableItem {
     public static final String SAR_TAG = "SAR";
     public static final String ENERGY_KEY = "energy";
     public static final String MAX_ENERGY_BASE_KEY = "max_energy_base";
@@ -92,6 +85,18 @@ public abstract class SAR extends Item {
         this.maxEnergy = maxEnergy;
         this.blockDamageReduction = blockDamageReduction;
         this.descriptionKey = descriptionKey;
+    }
+
+    protected static ItemStack createSwitchedStack(ItemStack from, Item target) {
+        if (target == null) return ItemStack.EMPTY;
+        if (from.getItem() == target) return from;
+
+        ItemStack newStack = new ItemStack(target);
+        CustomData data = from.get(DataComponents.CUSTOM_DATA);
+        if (data != null) {
+            newStack.set(DataComponents.CUSTOM_DATA, CustomData.of(data.copyTag()));
+        }
+        return newStack;
     }
 
     // ========== 属性修饰符构建 ==========
@@ -290,13 +295,23 @@ public abstract class SAR extends Item {
         if (attr != null) attr.removeModifier(ATCL_SPEED_ID);
     }
 
-    // ========== 技能与核心 ==========
+    // ========== 技能、核心与切换 ==========
 
     public void onSkillPressed(ServerPlayer player, ItemStack stack) {
     }
 
     public ItemStack getSwitchedItem(ServerPlayer player, ItemStack currentStack, int sector) {
         return ItemStack.EMPTY;
+    }
+
+    @Override
+    public ItemStack onSwitchI(ServerPlayer player, ItemStack stack) {
+        return null;
+    }
+
+    @Override
+    public ItemStack onSwitchU(ServerPlayer player, ItemStack stack) {
+        return null;
     }
 
     public void onCorePressed(ServerPlayer player, ItemStack stack) {
@@ -469,8 +484,6 @@ public abstract class SAR extends Item {
         String special = modules.getStringOr(SPECIAL_MODULE_KEY, "");
         if (!special.isEmpty()) tooltip.accept(Component.translatable("tooltip.doctor_m.sar.special", special));
 
-        // 临时内联 Shift 提示，避免 ShiftTooltipInvoker 签名不匹配
-        // 后续若迁移 ShiftTooltipInvoker 为 (Consumer<Component>, Component)，可恢复调用
         tooltip.accept(Component.translatable(
                 "message.doctor_m.sar." + variantId.toLowerCase().replace("-", "_") + "_detail"));
 
