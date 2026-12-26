@@ -1,0 +1,41 @@
+{
+	"schemaVersion": 1,
+	"id": "doctor_m_labs",
+	"version": "${version}",
+	"name": "doctor_m_labs",
+	"description": "This is an example description! Tell everyone what your mod is about!",
+	"authors": [
+		"Me!"
+	],
+	"contact": {
+		"homepage": "https://fabricmc.net/",
+		"sources": "https://github.com/FabricMC/fabric-example-mod"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/doctor_m_labs/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.doctor_m_labs.Doctor_m_labs"
+		],
+		"client": [
+			"com.doctor_m_labs.client.Doctor_m_labsClient"
+		],
+		"fabric-datagen": [
+			"com.doctor_m_labs.client.Doctor_m_labsDataGenerator"
+		]
+	},
+	"mixins": [
+		"doctor_m_labs.mixins.json",
+		{
+			"config": "doctor_m_labs.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
