@@ -4,8 +4,11 @@ import com.doctor_m_labs.block.ModBlockEntities;
 import com.doctor_m_labs.block.ModBlocks;
 import com.doctor_m_labs.entities.ModEntities;
 import com.doctor_m_labs.item.ModItems;
+import com.doctor_m_labs.network.ModNetworking;
+import com.doctor_m_labs.network.SarActionPayload;
 import net.fabricmc.api.ModInitializer;
 
+import net.fabricmc.fabric.api.client.model.loading.v1.ExtraModelKey;
 import net.minecraft.resources.Identifier;
 
 import org.slf4j.Logger;
@@ -22,7 +25,7 @@ public class Doctor_m_labs implements ModInitializer {
         ModBlockEntities.register();
         ModItems.register();
         ModEntities.register();
-
+        ModNetworking.register();
 		LOGGER.info("Hello Fabric world!");
 	}
 
