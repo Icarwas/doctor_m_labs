@@ -1,4 +1,4 @@
-package com.doctor_m_labs.item.sar;
+package com.doctor_m_labs.item.ngiw;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -26,8 +26,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-public abstract class SAR extends Item implements SwitchableItem {
-    public static final String SAR_TAG = "SAR";
+public abstract class NGIW extends Item implements SwitchableItem {
+    public static final String NGIW_TAG = "NGIW";
     public static final String ENERGY_KEY = "energy";
     public static final String MAX_ENERGY_BASE_KEY = "max_energy_base";
     public static final String CORE_ACTIVE_KEY = "core_active";
@@ -44,19 +44,19 @@ public abstract class SAR extends Item implements SwitchableItem {
     public static final int BLOCK_ENERGY_COST = 80;
     public static final int DEFAULT_CORE_COOLDOWN_SEC = 240;
 
-    public static final float SARH_SKILL_DAMAGE = 120f;
-    public static final double SARH_SKILL_RADIUS = 6.0;
-    public static final int SARH_SKILL_COST = 2000;
-    public static final int SARH_SKILL_COOLDOWN = 15 * 20;
+    public static final float NGIWH_SKILL_DAMAGE = 120f;
+    public static final double NGIWH_SKILL_RADIUS = 6.0;
+    public static final int NGIWH_SKILL_COST = 2000;
+    public static final int NGIWH_SKILL_COOLDOWN = 15 * 20;
 
-    public static final double SARA_SKILL_RADIUS = 8.0;
-    public static final float SARA_SKILL_DAMAGE = 12f;
-    public static final int SARA_SKILL_COST = 400;
-    public static final int SARA_SKILL_COOLDOWN = 20 * 20;
+    public static final double NGIWA_SKILL_RADIUS = 8.0;
+    public static final float NGIWA_SKILL_DAMAGE = 12f;
+    public static final int NGIWA_SKILL_COST = 400;
+    public static final int NGIWA_SKILL_COOLDOWN = 20 * 20;
 
-    public static final double SARL_SKILL_DASH = 6.0;
-    public static final int SARL_SKILL_COST = 200;
-    public static final int SARL_SKILL_COOLDOWN = 1 * 20;
+    public static final double NGIWL_SKILL_DASH = 6.0;
+    public static final int NGIWL_SKILL_COST = 200;
+    public static final int NGIWL_SKILL_COOLDOWN = 1 * 20;
 
     private static final Identifier CORE_DAMAGE_ID =
             Identifier.fromNamespaceAndPath("doctor_m", "core_damage");
@@ -74,8 +74,8 @@ public abstract class SAR extends Item implements SwitchableItem {
     protected final float blockDamageReduction;
     protected final String descriptionKey;
 
-    public SAR(Properties properties, String variantId, float baseDamage, float baseAttackSpeed,
-               int maxEnergy, float blockDamageReduction, String descriptionKey) {
+    public NGIW(Properties properties, String variantId, float baseDamage, float baseAttackSpeed,
+                int maxEnergy, float blockDamageReduction, String descriptionKey) {
         super(properties
                 .stacksTo(1)
                 .attributes(buildModifiers(baseDamage, baseAttackSpeed)));
@@ -129,22 +129,22 @@ public abstract class SAR extends Item implements SwitchableItem {
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(root));
     }
 
-    public CompoundTag getOrCreateSARNbt(ItemStack stack) {
+    public CompoundTag getOrCreateNGIWNbt(ItemStack stack) {
         CompoundTag root = getRootTag(stack);
-        if (!root.contains(SAR_TAG)) {
-            root.put(SAR_TAG, createDefaultNbt());
+        if (!root.contains(NGIW_TAG)) {
+            root.put(NGIW_TAG, createDefaultNbt());
             writeRootTag(stack, root);
         }
-        return root.getCompoundOrEmpty(SAR_TAG);
+        return root.getCompoundOrEmpty(NGIW_TAG);
     }
 
-    private void updateSARNbt(ItemStack stack, Consumer<CompoundTag> mutator) {
+    private void updateNGIWNbt(ItemStack stack, Consumer<CompoundTag> mutator) {
         CompoundTag root = getRootTag(stack);
-        CompoundTag sar = root.contains(SAR_TAG)
-                ? root.getCompoundOrEmpty(SAR_TAG)
+        CompoundTag ngiw = root.contains(NGIW_TAG)
+                ? root.getCompoundOrEmpty(NGIW_TAG)
                 : createDefaultNbt();
-        mutator.accept(sar);
-        root.put(SAR_TAG, sar);
+        mutator.accept(ngiw);
+        root.put(NGIW_TAG, ngiw);
         writeRootTag(stack, root);
     }
 
@@ -168,12 +168,12 @@ public abstract class SAR extends Item implements SwitchableItem {
     // ========== 基础 getter/setter ==========
 
     public int getEnergy(ItemStack stack) {
-        return getOrCreateSARNbt(stack).getIntOr(ENERGY_KEY, 0);
+        return getOrCreateNGIWNbt(stack).getIntOr(ENERGY_KEY, 0);
     }
 
     public void setEnergy(ItemStack stack, int value) {
-        updateSARNbt(stack, sar -> sar.putInt(ENERGY_KEY,
-                Math.min(Math.max(value, 0), sar.getIntOr(MAX_ENERGY_BASE_KEY, 0))));
+        updateNGIWNbt(stack, ngiw -> ngiw.putInt(ENERGY_KEY,
+                Math.min(Math.max(value, 0), ngiw.getIntOr(MAX_ENERGY_BASE_KEY, 0))));
     }
 
     public void addEnergy(ItemStack stack, int amount) {
@@ -181,7 +181,7 @@ public abstract class SAR extends Item implements SwitchableItem {
     }
 
     public int getMaxEnergy(ItemStack stack) {
-        return getOrCreateSARNbt(stack).getIntOr(MAX_ENERGY_BASE_KEY, 0);
+        return getOrCreateNGIWNbt(stack).getIntOr(MAX_ENERGY_BASE_KEY, 0);
     }
 
     public float getEnergyCostPerDamage() {
@@ -189,27 +189,27 @@ public abstract class SAR extends Item implements SwitchableItem {
     }
 
     public boolean isCoreActive(ItemStack stack) {
-        return getOrCreateSARNbt(stack).getBooleanOr(CORE_ACTIVE_KEY, false);
+        return getOrCreateNGIWNbt(stack).getBooleanOr(CORE_ACTIVE_KEY, false);
     }
 
     public void setCoreActive(ItemStack stack, boolean active) {
-        updateSARNbt(stack, sar -> sar.putBoolean(CORE_ACTIVE_KEY, active));
+        updateNGIWNbt(stack, ngiw -> ngiw.putBoolean(CORE_ACTIVE_KEY, active));
     }
 
     public int getCoreCooldown(ItemStack stack) {
-        return getOrCreateSARNbt(stack).getIntOr(CORE_COOLDOWN_KEY, 0);
+        return getOrCreateNGIWNbt(stack).getIntOr(CORE_COOLDOWN_KEY, 0);
     }
 
     public void setCoreCooldown(ItemStack stack, int ticks) {
-        updateSARNbt(stack, sar -> sar.putInt(CORE_COOLDOWN_KEY, Math.max(ticks, 0)));
+        updateNGIWNbt(stack, ngiw -> ngiw.putInt(CORE_COOLDOWN_KEY, Math.max(ticks, 0)));
     }
 
     public int getMaxCoreCooldownTicks(ItemStack stack) {
-        return getOrCreateSARNbt(stack).getIntOr(CORE_MAX_COOLDOWN_KEY, 0);
+        return getOrCreateNGIWNbt(stack).getIntOr(CORE_MAX_COOLDOWN_KEY, 0);
     }
 
     public int getCurrentCoreCooldown(ItemStack stack) {
-        String specialModule = getOrCreateSARNbt(stack)
+        String specialModule = getOrCreateNGIWNbt(stack)
                 .getStringOr("atcl_special_module", "");
         if (specialModule.equals("doctor_m:atcl_cooling_modified_model")) {
             return 600;
@@ -218,11 +218,11 @@ public abstract class SAR extends Item implements SwitchableItem {
     }
 
     public int getSkillCooldown(ItemStack stack) {
-        return getOrCreateSARNbt(stack).getIntOr(SKILL_COOLDOWN_KEY, 0);
+        return getOrCreateNGIWNbt(stack).getIntOr(SKILL_COOLDOWN_KEY, 0);
     }
 
     public void setSkillCooldown(ItemStack stack, int ticks) {
-        updateSARNbt(stack, sar -> sar.putInt(SKILL_COOLDOWN_KEY, Math.max(ticks, 0)));
+        updateNGIWNbt(stack, ngiw -> ngiw.putInt(SKILL_COOLDOWN_KEY, Math.max(ticks, 0)));
     }
 
     public float getBlockDamageReduction() {
@@ -324,7 +324,7 @@ public abstract class SAR extends Item implements SwitchableItem {
             int minEnergy = CORE_ENERGY_COST * 40;
             if (getEnergy(stack) < minEnergy) {
                 player.sendSystemMessage(
-                        Component.translatable("message.doctor_m.sar.core_low_energy")
+                        Component.translatable("message.doctor_m.ngiw.core_low_energy")
                                 .withStyle(ChatFormatting.RED),
                         true);
                 return;
@@ -358,8 +358,8 @@ public abstract class SAR extends Item implements SwitchableItem {
 
         updateActionBar(player, stack, isBlocking);
 
-        int atclDamage = getOrCreateSARNbt(stack).getIntOr("atcl_extra_damage", 0);
-        double atclSpeed = getOrCreateSARNbt(stack).getDoubleOr("atcl_extra_speed", 0.0);
+        int atclDamage = getOrCreateNGIWNbt(stack).getIntOr("atcl_extra_damage", 0);
+        double atclSpeed = getOrCreateNGIWNbt(stack).getDoubleOr("atcl_extra_speed", 0.0);
 
         if (isMainHand) {
             applyAtclDamageAttribute(player, atclDamage);
@@ -381,7 +381,7 @@ public abstract class SAR extends Item implements SwitchableItem {
         if (coreCd > 0) setCoreCooldown(stack, Math.max(coreCd - 20, 0));
 
         if (!isCoreActive(stack) && !isBlocking) {
-            int extraRegen = getOrCreateSARNbt(stack).getIntOr("atcl_extra_regen", 0);
+            int extraRegen = getOrCreateNGIWNbt(stack).getIntOr("atcl_extra_regen", 0);
             addEnergy(stack, (BASE_ENERGY_REGEN + extraRegen) * 20);
         }
 
@@ -415,29 +415,29 @@ public abstract class SAR extends Item implements SwitchableItem {
 
         Component coreText;
         if (isCoreActive(stack)) {
-            coreText = Component.translatable("message.doctor_m.sar.core.active");
+            coreText = Component.translatable("message.doctor_m.ngiw.core.active");
         } else if (coreCd > 0) {
-            coreText = Component.translatable("message.doctor_m.sar.core.cooldown", coreCd / 20);
+            coreText = Component.translatable("message.doctor_m.ngiw.core.cooldown", coreCd / 20);
         } else {
-            coreText = Component.translatable("message.doctor_m.sar.core.ready");
+            coreText = Component.translatable("message.doctor_m.ngiw.core.ready");
         }
 
         Component skillText;
         if (skillCd > 0) {
-            skillText = Component.translatable("message.doctor_m.sar.skill.cooldown", skillCd / 20);
+            skillText = Component.translatable("message.doctor_m.ngiw.skill.cooldown", skillCd / 20);
         } else {
-            skillText = Component.translatable("message.doctor_m.sar.skill.ready");
+            skillText = Component.translatable("message.doctor_m.ngiw.skill.ready");
         }
 
         Component blockText = isBlocking
-                ? Component.translatable("message.doctor_m.sar.blocking")
+                ? Component.translatable("message.doctor_m.ngiw.blocking")
                 : Component.literal("");
 
         Component message = Component.literal("")
-                .append(Component.translatable("message.doctor_m.sar.prefix"))
+                .append(Component.translatable("message.doctor_m.ngiw.prefix"))
                 .append(Component.literal(variantId + " "))
                 .append(Component.literal(bar + " "))
-                .append(Component.translatable("message.doctor_m.sar.energy_format", energy, maxE))
+                .append(Component.translatable("message.doctor_m.ngiw.energy_format", energy, maxE))
                 .append(Component.literal("  "))
                 .append(coreText)
                 .append(Component.literal("  "))
@@ -468,24 +468,24 @@ public abstract class SAR extends Item implements SwitchableItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> tooltip, TooltipFlag flag) {
-        tooltip.accept(Component.translatable("tooltip.doctor_m.sar.title", variantId));
+        tooltip.accept(Component.translatable("tooltip.doctor_m.ngiw.title", variantId));
         tooltip.accept(Component.literal(""));
         tooltip.accept(Component.translatable(descriptionKey).withStyle(ChatFormatting.GRAY));
         tooltip.accept(Component.literal(""));
-        tooltip.accept(Component.translatable("tooltip.doctor_m.sar.damage", (int) baseDamage));
-        tooltip.accept(Component.translatable("tooltip.doctor_m.sar.attack_speed", baseAttackSpeed));
-        tooltip.accept(Component.translatable("tooltip.doctor_m.sar.max_energy", maxEnergy));
-        tooltip.accept(Component.translatable("tooltip.doctor_m.sar.block_reduction",
+        tooltip.accept(Component.translatable("tooltip.doctor_m.ngiw.damage", (int) baseDamage));
+        tooltip.accept(Component.translatable("tooltip.doctor_m.ngiw.attack_speed", baseAttackSpeed));
+        tooltip.accept(Component.translatable("tooltip.doctor_m.ngiw.max_energy", maxEnergy));
+        tooltip.accept(Component.translatable("tooltip.doctor_m.ngiw.block_reduction",
                 (int) (blockDamageReduction * 100)));
 
-        CompoundTag modules = getOrCreateSARNbt(stack).getCompoundOrEmpty(MODULES_KEY);
+        CompoundTag modules = getOrCreateNGIWNbt(stack).getCompoundOrEmpty(MODULES_KEY);
         String kit = modules.getStringOr(KIT_MODULE_KEY, "");
-        if (!kit.isEmpty()) tooltip.accept(Component.translatable("tooltip.doctor_m.sar.kit", kit));
+        if (!kit.isEmpty()) tooltip.accept(Component.translatable("tooltip.doctor_m.ngiw.kit", kit));
         String special = modules.getStringOr(SPECIAL_MODULE_KEY, "");
-        if (!special.isEmpty()) tooltip.accept(Component.translatable("tooltip.doctor_m.sar.special", special));
+        if (!special.isEmpty()) tooltip.accept(Component.translatable("tooltip.doctor_m.ngiw.special", special));
 
         tooltip.accept(Component.translatable(
-                "message.doctor_m.sar." + variantId.toLowerCase().replace("-", "_") + "_detail"));
+                "message.doctor_m.ngiw." + variantId.toLowerCase().replace("-", "_") + "_detail"));
 
         tooltip.accept(Component.translatable("message.doctor_m.tip.not.done"));
     }
@@ -493,35 +493,35 @@ public abstract class SAR extends Item implements SwitchableItem {
     // ========== 模块读写 ==========
 
     public String getKitModule(ItemStack stack) {
-        return getOrCreateSARNbt(stack)
+        return getOrCreateNGIWNbt(stack)
                 .getCompoundOrEmpty(MODULES_KEY)
                 .getStringOr(KIT_MODULE_KEY, "");
     }
 
     public void setKitModule(ItemStack stack, String id) {
-        updateSARNbt(stack, sar -> {
-            CompoundTag modules = sar.getCompoundOrEmpty(MODULES_KEY);
+        updateNGIWNbt(stack, ngiw -> {
+            CompoundTag modules = ngiw.getCompoundOrEmpty(MODULES_KEY);
             modules.putString(KIT_MODULE_KEY, id);
-            sar.put(MODULES_KEY, modules);
+            ngiw.put(MODULES_KEY, modules);
         });
     }
 
     public String getSpecialModule(ItemStack stack) {
-        return getOrCreateSARNbt(stack)
+        return getOrCreateNGIWNbt(stack)
                 .getCompoundOrEmpty(MODULES_KEY)
                 .getStringOr(SPECIAL_MODULE_KEY, "");
     }
 
     public void setSpecialModule(ItemStack stack, String id) {
-        updateSARNbt(stack, sar -> {
-            CompoundTag modules = sar.getCompoundOrEmpty(MODULES_KEY);
+        updateNGIWNbt(stack, ngiw -> {
+            CompoundTag modules = ngiw.getCompoundOrEmpty(MODULES_KEY);
             modules.putString(SPECIAL_MODULE_KEY, id);
-            sar.put(MODULES_KEY, modules);
+            ngiw.put(MODULES_KEY, modules);
         });
     }
 
     public List<String> getRegularModules(ItemStack stack) {
-        ListTag list = getOrCreateSARNbt(stack)
+        ListTag list = getOrCreateNGIWNbt(stack)
                 .getCompoundOrEmpty(MODULES_KEY)
                 .getListOrEmpty(REGULAR_MODULES_KEY);
         List<String> result = new ArrayList<>();
@@ -533,10 +533,10 @@ public abstract class SAR extends Item implements SwitchableItem {
 
     public boolean addRegularModule(ItemStack stack, String id) {
         CompoundTag root = getRootTag(stack);
-        CompoundTag sar = root.contains(SAR_TAG)
-                ? root.getCompoundOrEmpty(SAR_TAG)
+        CompoundTag ngiw = root.contains(NGIW_TAG)
+                ? root.getCompoundOrEmpty(NGIW_TAG)
                 : createDefaultNbt();
-        CompoundTag modules = sar.getCompoundOrEmpty(MODULES_KEY);
+        CompoundTag modules = ngiw.getCompoundOrEmpty(MODULES_KEY);
         ListTag list = modules.getListOrEmpty(REGULAR_MODULES_KEY);
         if (list.size() >= 4) return false;
         ListTag newList = new ListTag();
@@ -545,8 +545,8 @@ public abstract class SAR extends Item implements SwitchableItem {
         }
         newList.add(StringTag.valueOf(id));
         modules.put(REGULAR_MODULES_KEY, newList);
-        sar.put(MODULES_KEY, modules);
-        root.put(SAR_TAG, sar);
+        ngiw.put(MODULES_KEY, modules);
+        root.put(NGIW_TAG, ngiw);
         writeRootTag(stack, root);
         return true;
     }
@@ -558,13 +558,13 @@ public abstract class SAR extends Item implements SwitchableItem {
                 (entity, damageSource) -> {
                     if (damageSource.getEntity() instanceof ServerPlayer player) {
                         ItemStack stack = player.getMainHandItem();
-                        if (stack.getItem() instanceof SAR sar) {
-                            String specialModule = sar.getOrCreateSARNbt(stack)
+                        if (stack.getItem() instanceof NGIW ngiw) {
+                            String specialModule = ngiw.getOrCreateNGIWNbt(stack)
                                     .getStringOr("atcl_special_module", "");
 
                             if (specialModule.equals("doctor_m:atcl_high_land_model")
-                                    && sar.isCoreActive(stack)) {
-                                sar.addEnergy(stack, 80);
+                                    && ngiw.isCoreActive(stack)) {
+                                ngiw.addEnergy(stack, 80);
                                 player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                                         net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,
                                         net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.5f);

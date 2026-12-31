@@ -1,4 +1,4 @@
-package com.doctor_m_labs.item.sar;
+package com.doctor_m_labs.item.ngiw;
 
 import com.doctor_m_labs.item.ModItems;
 import net.minecraft.ChatFormatting;
@@ -16,26 +16,26 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-public class SARAItem extends SAR {
+public class NGIWAItem extends NGIW {
 
-    public SARAItem(Item.Properties properties) {
+    public NGIWAItem(Item.Properties properties) {
         super(properties.rarity(Rarity.EPIC),
-                "SAR-08A",
+                "NGIW-08A",
                 24f,
                 2.0f,
                 10000,
                 0.85f,
-                "message.doctor_m.sara.description");
+                "message.doctor_m.ngiwa.description");
     }
 
     @Override
     public ItemStack getSwitchedItem(ServerPlayer player, ItemStack currentStack, int sector) {
         if (sector == 0) {
-            return createSwitchedStack(currentStack, ModItems.SARH);
+            return createSwitchedStack(currentStack, ModItems.NGIWHItem);
         } else if (sector == 1) {
             return currentStack;
         } else if (sector == 2) {
-            return createSwitchedStack(currentStack, ModItems.SARL);
+            return createSwitchedStack(currentStack, ModItems.NGIWLItem);
         }
         return ItemStack.EMPTY;
     }
@@ -44,19 +44,19 @@ public class SARAItem extends SAR {
     public void onSkillPressed(ServerPlayer player, ItemStack stack) {
         int cd = getSkillCooldown(stack);
         if (cd > 0) return;
-        if (getEnergy(stack) < SARA_SKILL_COST) {
-            player.sendOverlayMessage(Component.translatable("message.doctor_m.sar.skill_low_energy")
+        if (getEnergy(stack) < NGIWA_SKILL_COST) {
+            player.sendOverlayMessage(Component.translatable("message.doctor_m.ngiw.skill_low_energy")
                     .withStyle(ChatFormatting.RED));
             return;
         }
 
-        setEnergy(stack, getEnergy(stack) - SARA_SKILL_COST);
+        setEnergy(stack, getEnergy(stack) - NGIWA_SKILL_COST);
 
-        AABB box = player.getBoundingBox().inflate(SARA_SKILL_RADIUS);
+        AABB box = player.getBoundingBox().inflate(NGIWA_SKILL_RADIUS);
         ServerLevel level = player.level();
         level.getEntitiesOfClass(LivingEntity.class, box, e -> e != player)
                 .forEach(entity -> {
-                    entity.hurt(player.damageSources().playerAttack(player), SARA_SKILL_DAMAGE);
+                    entity.hurt(player.damageSources().playerAttack(player), NGIWA_SKILL_DAMAGE);
                     var dir = entity.position().subtract(player.position()).normalize();
                     entity.addDeltaMovement(new Vec3(dir.x * 2.0, 0.5, dir.z * 2.0));
 
@@ -82,7 +82,7 @@ public class SARAItem extends SAR {
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 0.4f, 1.5f);
 
-        int finalCd = SARA_SKILL_COOLDOWN;
+        int finalCd = NGIWA_SKILL_COOLDOWN;
         if (isCoreActive(stack)) finalCd -= 40;
         setSkillCooldown(stack, finalCd);
     }

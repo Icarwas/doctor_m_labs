@@ -1,4 +1,4 @@
-package com.doctor_m_labs.item.sar;
+package com.doctor_m_labs.item.ngiw;
 
 import com.doctor_m_labs.item.ModItems;
 import com.doctor_m_labs.network.InvertScreenNetwork;
@@ -17,16 +17,16 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-public class SARLItem extends SAR {
+public class NGIWLItem extends NGIW {
 
-    public SARLItem(Item.Properties properties) {
+    public NGIWLItem(Item.Properties properties) {
         super(properties.rarity(Rarity.EPIC),
                 "SAR-09L",
                 20f,
                 2.8f,
                 10000,
                 0.80f,
-                "message.doctor_m.sarl.description");
+                "message.doctor_m.NGIWL.description");
     }
 
     @Override
@@ -37,7 +37,7 @@ public class SARLItem extends SAR {
     @Override
     public ItemStack getSwitchedItem(ServerPlayer player, ItemStack currentStack, int sector) {
         if (sector == 0) {
-            return createSwitchedStack(currentStack, ModItems.SARH);
+            return createSwitchedStack(currentStack, ModItems.NGIWHItem);
         } else if (sector == 1) {
             return onSwitchI(player, currentStack);
         } else if (sector == 2) {
@@ -48,7 +48,7 @@ public class SARLItem extends SAR {
 
     @Override
     public ItemStack onSwitchI(ServerPlayer player, ItemStack stack) {
-        return createSwitchedStack(stack, ModItems.SARA);
+        return createSwitchedStack(stack, ModItems.NGIWAItem);
     }
 
     @Override
@@ -60,17 +60,17 @@ public class SARLItem extends SAR {
     public void onSkillPressed(ServerPlayer player, ItemStack stack) {
         int cd = getSkillCooldown(stack);
         if (cd > 0) return;
-        if (getEnergy(stack) < SARL_SKILL_COST) {
-            player.sendOverlayMessage(Component.translatable("message.doctor_m.sar.skill_low_energy")
+        if (getEnergy(stack) < NGIWL_SKILL_COST) {
+            player.sendOverlayMessage(Component.translatable("message.doctor_m.ngiw.skill_low_energy")
                     .withStyle(ChatFormatting.RED));
             return;
         }
 
-        setEnergy(stack, getEnergy(stack) - SARL_SKILL_COST);
+        setEnergy(stack, getEnergy(stack) - NGIWL_SKILL_COST);
 
         Vec3 eyePos = player.position().add(0.0, player.getEyeHeight(), 0.0);
         Vec3 look = player.getViewVector(1.0f);
-        Vec3 end = eyePos.add(look.scale(SARL_SKILL_DASH));
+        Vec3 end = eyePos.add(look.scale(NGIWL_SKILL_DASH));
 
         HitResult result = player.level().clip(new ClipContext(
                 eyePos, end,
@@ -122,7 +122,7 @@ public class SARLItem extends SAR {
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0f, 1.0f);
 
-        int finalCd = SARL_SKILL_COOLDOWN;
+        int finalCd = NGIWL_SKILL_COOLDOWN;
         if (isCoreActive(stack)) finalCd -= 20;
         finalCd = Math.max(finalCd, 0);
         setSkillCooldown(stack, finalCd);

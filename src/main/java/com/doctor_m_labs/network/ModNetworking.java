@@ -1,10 +1,10 @@
 package com.doctor_m_labs.network;
 
 import com.doctor_m_labs.item.ModItems;
-import com.doctor_m_labs.item.sar.SAR;
-import com.doctor_m_labs.item.sar.SARAItem;
-import com.doctor_m_labs.item.sar.SARHItem;
-import com.doctor_m_labs.item.sar.SARLItem;
+import com.doctor_m_labs.item.ngiw.NGIW;
+import com.doctor_m_labs.item.ngiw.NGIWAItem;
+import com.doctor_m_labs.item.ngiw.NGIWHItem;
+import com.doctor_m_labs.item.ngiw.NGIWLItem;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.component.DataComponents;
@@ -18,26 +18,26 @@ public final class ModNetworking {
     private ModNetworking() {}
 
     public static void register() {
-        PayloadTypeRegistry.serverboundPlay().register(SarActionPayload.TYPE, SarActionPayload.STREAM_CODEC);
-        PayloadTypeRegistry.serverboundPlay().register(SarSwitchPayload.TYPE, SarSwitchPayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(NgiwActionPayload.TYPE, NgiwActionPayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(NgiwSwitchPayload.TYPE, NgiwSwitchPayload.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(WeaponSwitchPayload.TYPE, WeaponSwitchPayload.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(InvertScreenPayload.TYPE, InvertScreenPayload.STREAM_CODEC);
 
-        ServerPlayNetworking.registerGlobalReceiver(SarActionPayload.TYPE, (payload, context) -> {
+        ServerPlayNetworking.registerGlobalReceiver(NgiwActionPayload.TYPE, (payload, context) -> {
             ServerPlayer player = context.player();
             context.server().execute(() -> {
                 ItemStack stack = player.getMainHandItem();
-                if (!(stack.getItem() instanceof SAR sar)) return;
+                if (!(stack.getItem() instanceof NGIW NGIW)) return;
 
-                if (payload.action() == SarActionPayload.ACTION_SKILL) {
-                    sar.onSkillPressed(player, stack);
-                } else if (payload.action() == SarActionPayload.ACTION_CORE) {
-                    sar.onCorePressed(player, stack);
+                if (payload.action() == NgiwActionPayload.ACTION_SKILL) {
+                    NGIW.onSkillPressed(player, stack);
+                } else if (payload.action() == NgiwActionPayload.ACTION_CORE) {
+                    NGIW.onCorePressed(player, stack);
                 }
             });
         });
 
-        ServerPlayNetworking.registerGlobalReceiver(SarSwitchPayload.TYPE, (payload, context) -> {
+        ServerPlayNetworking.registerGlobalReceiver(NgiwSwitchPayload.TYPE, (payload, context) -> {
             ServerPlayer player = context.player();
             context.server().execute(() -> handleSarSwitch(player, payload.target()));
         });
@@ -66,20 +66,20 @@ public final class ModNetworking {
     }
 
     private static boolean isSar(ItemStack stack) {
-        return stack.getItem() instanceof SARAItem
-                || stack.getItem() instanceof SARLItem
-                || stack.getItem() instanceof SARHItem;
+        return stack.getItem() instanceof NGIWAItem
+                || stack.getItem() instanceof NGIWLItem
+                || stack.getItem() instanceof NGIWHItem;
     }
 
     private static ItemStack switchByTarget(ItemStack oldStack, byte target) {
         Item targetItem = null;
 
-        if (oldStack.getItem() instanceof SARAItem) {
-            targetItem = target == SarSwitchPayload.TARGET_I ? ModItems.SARL : ModItems.SARH;
-        } else if (oldStack.getItem() instanceof SARLItem && target == SarSwitchPayload.TARGET_I) {
-            targetItem = ModItems.SARA;
-        } else if (oldStack.getItem() instanceof SARHItem && target == SarSwitchPayload.TARGET_U) {
-            targetItem = ModItems.SARA;
+        if (oldStack.getItem() instanceof NGIWAItem) {
+            targetItem = target == NgiwSwitchPayload.TARGET_I ? ModItems.NGIWLItem : ModItems.NGIWHItem;
+        } else if (oldStack.getItem() instanceof NGIWLItem && target == NgiwSwitchPayload.TARGET_I) {
+            targetItem = ModItems.NGIWAItem;
+        } else if (oldStack.getItem() instanceof NGIWHItem && target == NgiwSwitchPayload.TARGET_U) {
+            targetItem = ModItems.NGIWAItem;
         }
 
         return createSwitchedStack(oldStack, targetItem);
@@ -87,9 +87,9 @@ public final class ModNetworking {
 
     private static void handleWeaponSwitch(ServerPlayer player, int sector) {
         Item targetItem = switch (sector) {
-            case 0 -> ModItems.SARH;
-            case 1 -> ModItems.SARA;
-            case 2 -> ModItems.SARL;
+            case 0 -> ModItems.NGIWHItem;
+            case 1 -> ModItems.NGIWAItem;
+            case 2 -> ModItems.NGIWLItem;
             default -> null;
         };
         if (targetItem == null) return;
@@ -97,12 +97,12 @@ public final class ModNetworking {
         ItemStack mainHand = player.getMainHandItem();
         ItemStack offHand = player.getOffhandItem();
 
-        if (mainHand.getItem() instanceof SAR) {
+        if (mainHand.getItem() instanceof NGIW) {
             ItemStack next = createSwitchedStack(mainHand, targetItem);
             if (next != null && !next.isEmpty()) {
                 player.setItemSlot(EquipmentSlot.MAINHAND, next);
             }
-        } else if (offHand.getItem() instanceof SAR) {
+        } else if (offHand.getItem() instanceof NGIW) {
             ItemStack next = createSwitchedStack(offHand, targetItem);
             if (next != null && !next.isEmpty()) {
                 player.setItemSlot(EquipmentSlot.OFFHAND, next);

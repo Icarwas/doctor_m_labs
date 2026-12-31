@@ -196,18 +196,18 @@ public class WeaponSwitchScreen extends Screen {
 
     private ItemStack getWeaponStack(int sector) {
         return switch (sector) {
-            case 0 -> new ItemStack(ModItems.SARH);
-            case 1 -> new ItemStack(ModItems.SARA);
-            case 2 -> new ItemStack(ModItems.SARL);
+            case 0 -> new ItemStack(ModItems.NGIWHItem);
+            case 1 -> new ItemStack(ModItems.NGIWAItem);
+            case 2 -> new ItemStack(ModItems.NGIWLItem);
             default -> ItemStack.EMPTY;
         };
     }
 
     private String getWeaponName(int sector) {
         return switch (sector) {
-            case 0 -> "SAR-07";
-            case 1 -> "SAR-08";
-            case 2 -> "SAR-09";
+            case 0 -> "NGIW-07";
+            case 1 -> "NGIW-08";
+            case 2 -> "NGIW-09";
             default -> "";
         };
     }

@@ -6,18 +6,18 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
-public record SarSwitchPayload(byte target) implements CustomPacketPayload {
+public record NgiwSwitchPayload(byte target) implements CustomPacketPayload {
 
     public static final byte TARGET_I = 1;
     public static final byte TARGET_U = 2;
 
-    public static final Type<SarSwitchPayload> TYPE =
+    public static final Type<NgiwSwitchPayload> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath("doctor_m_labs", "sar_switch"));
 
-    public static final StreamCodec<FriendlyByteBuf, SarSwitchPayload> STREAM_CODEC =
+    public static final StreamCodec<FriendlyByteBuf, NgiwSwitchPayload> STREAM_CODEC =
             StreamCodec.composite(
-                    ByteBufCodecs.BYTE, SarSwitchPayload::target,
-                    SarSwitchPayload::new
+                    ByteBufCodecs.BYTE, NgiwSwitchPayload::target,
+                    NgiwSwitchPayload::new
             );
 
     @Override
