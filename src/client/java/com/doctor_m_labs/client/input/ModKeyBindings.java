@@ -20,6 +20,7 @@ public final class ModKeyBindings {
     public static KeyMapping SWITCH_WEAPON_KEY;
     public static KeyMapping SWITCH_I_KEY;
     public static KeyMapping SWITCH_U_KEY;
+    public static KeyMapping ATCL_KEY;
 
     public static void register() {
         SKILL_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping(
@@ -56,5 +57,13 @@ public final class ModKeyBindings {
                 InputConstants.KEY_U,
                 CATEGORY
         ));
+
+        ATCL_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.doctor_m_labs.passive_m",
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_M,
+                CATEGORY
+        ));
+
     }
 }

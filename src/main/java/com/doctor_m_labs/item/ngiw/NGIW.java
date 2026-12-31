@@ -553,6 +553,12 @@ public abstract class NGIW extends Item implements SwitchableItem {
 
     // ========== 击杀事件 ==========
 
+    public void writeNGIWNbt(ItemStack stack, CompoundTag ngiw) {
+        CompoundTag root = getRootTag(stack);
+        root.put(NGIW_TAG, ngiw);
+        writeRootTag(stack, root);
+    }
+
     public static void registerKillEvents() {
         net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register(
                 (entity, damageSource) -> {

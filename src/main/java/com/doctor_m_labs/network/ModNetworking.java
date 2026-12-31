@@ -5,10 +5,14 @@ import com.doctor_m_labs.item.ngiw.NGIW;
 import com.doctor_m_labs.item.ngiw.NGIWAItem;
 import com.doctor_m_labs.item.ngiw.NGIWHItem;
 import com.doctor_m_labs.item.ngiw.NGIWLItem;
+import com.doctor_m_labs.menu.ATCLModificationSystemMenu;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -22,17 +26,18 @@ public final class ModNetworking {
         PayloadTypeRegistry.serverboundPlay().register(NgiwSwitchPayload.TYPE, NgiwSwitchPayload.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(WeaponSwitchPayload.TYPE, WeaponSwitchPayload.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(InvertScreenPayload.TYPE, InvertScreenPayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(OpenAtclPayload.TYPE, OpenAtclPayload.STREAM_CODEC);
 
         ServerPlayNetworking.registerGlobalReceiver(NgiwActionPayload.TYPE, (payload, context) -> {
             ServerPlayer player = context.player();
             context.server().execute(() -> {
                 ItemStack stack = player.getMainHandItem();
-                if (!(stack.getItem() instanceof NGIW NGIW)) return;
+                if (!(stack.getItem() instanceof NGIW ngiw)) return;
 
                 if (payload.action() == NgiwActionPayload.ACTION_SKILL) {
-                    NGIW.onSkillPressed(player, stack);
+                    ngiw.onSkillPressed(player, stack);
                 } else if (payload.action() == NgiwActionPayload.ACTION_CORE) {
-                    NGIW.onCorePressed(player, stack);
+                    ngiw.onCorePressed(player, stack);
                 }
             });
         });
@@ -45,6 +50,22 @@ public final class ModNetworking {
         ServerPlayNetworking.registerGlobalReceiver(WeaponSwitchPayload.TYPE, (payload, context) -> {
             ServerPlayer player = context.player();
             context.server().execute(() -> handleWeaponSwitch(player, payload.sector()));
+        });
+
+        ServerPlayNetworking.registerGlobalReceiver(OpenAtclPayload.TYPE, (payload, context) -> {
+            ServerPlayer player = context.player();
+            context.server().execute(() -> {
+                if (!(player.getMainHandItem().getItem() instanceof NGIW)) {
+                    player.sendOverlayMessage(
+                            Component.translatable("message.doctor_m_labs.atcl.require_ngiw")
+                                    .withStyle(ChatFormatting.RED));
+                    return;
+                }
+                player.openMenu(new SimpleMenuProvider(
+                        (syncId, inv, p) -> new ATCLModificationSystemMenu(syncId, inv),
+                        Component.translatable("gui.doctor_m_labs.atcl_modification_system")
+                ));
+            });
         });
     }
 
@@ -113,7 +134,6 @@ public final class ModNetworking {
     private static ItemStack createSwitchedStack(ItemStack oldStack, Item targetItem) {
         if (targetItem == null) return null;
 
-        // 同物品直接保留原栈，避免不必要替换
         if (oldStack.getItem() == targetItem) {
             return oldStack;
         }

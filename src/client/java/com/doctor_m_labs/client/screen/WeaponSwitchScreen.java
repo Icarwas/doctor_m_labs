@@ -5,6 +5,7 @@ import com.doctor_m_labs.item.ModItems;
 import com.doctor_m_labs.network.WeaponSwitchPayload;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -14,6 +15,9 @@ public class WeaponSwitchScreen extends Screen {
 
     private static final int RADIUS = 80;
     private static final int SECTORS = 3;
+    private static final float SUB = 0.25f;          // 1 绘制单位 = 0.25 屏幕像素，4 倍超采样
+    private static final int R_SCALED = (int) (RADIUS / SUB); // 320
+
     private int openTicks = 0;
     private boolean hasClosed = false;
     private double lastMouseX;
@@ -44,6 +48,13 @@ public class WeaponSwitchScreen extends Screen {
         }
     }
 
+    private double[] getScaledMouse() {
+        Minecraft mc = Minecraft.getInstance();
+        double x = mc.mouseHandler.xpos() * (double) this.width / (double) mc.getWindow().getWidth();
+        double y = mc.mouseHandler.ypos() * (double) this.height / (double) mc.getWindow().getHeight();
+        return new double[]{x, y};
+    }
+
     private void closeAndSwitch(boolean executeSwitch) {
         if (hasClosed) return;
         hasClosed = true;
@@ -51,8 +62,9 @@ public class WeaponSwitchScreen extends Screen {
         if (executeSwitch) {
             double centerX = this.width / 2.0;
             double centerY = this.height / 2.0;
-            double dx = lastMouseX - centerX;
-            double dy = lastMouseY - centerY;
+            double[] m = getScaledMouse();
+            double dx = m[0] - centerX;
+            double dy = m[1] - centerY;
             double distance = Math.sqrt(dx * dx + dy * dy);
 
             if (distance <= RADIUS) {
@@ -69,15 +81,15 @@ public class WeaponSwitchScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
-        // 直接用 Screen 传入的 GUI 坐标
-        this.lastMouseX = mouseX;
-        this.lastMouseY = mouseY;
+        double[] m = getScaledMouse();
+        this.lastMouseX = m[0];
+        this.lastMouseY = m[1];
 
         int centerX = this.width / 2;
         int centerY = this.height / 2;
 
-        double dx = mouseX - centerX;
-        double dy = mouseY - centerY;
+        double dx = lastMouseX - centerX;
+        double dy = lastMouseY - centerY;
         double distance = Math.sqrt(dx * dx + dy * dy);
         int hoveredSector = -1;
 
@@ -87,23 +99,23 @@ public class WeaponSwitchScreen extends Screen {
             hoveredSector = (int) (angle / (360.0 / SECTORS)) % SECTORS;
         }
 
-        drawWheel(graphics, centerX, centerY, hoveredSector);
+        drawSmoothWheel(graphics, centerX, centerY, hoveredSector);
 
-        // 图标 + 上方硬编码名称
         for (int i = 0; i < SECTORS; i++) {
             boolean isHovered = (i == hoveredSector);
             int textColor = isHovered ? 0xFFFFFFFF : 0xFFAAAAAA;
 
             double midAngle = (i * (360.0 / SECTORS)) + (180.0 / SECTORS);
             double rad = Math.toRadians(midAngle - 90);
-            int iconX = centerX + (int) (Math.cos(rad) * (RADIUS * 0.55));
-            int iconY = centerY + (int) (Math.sin(rad) * (RADIUS * 0.55));
+            int iconX = centerX + (int) Math.round(Math.cos(rad) * (RADIUS * 0.55));
+            int iconY = centerY + (int) Math.round(Math.sin(rad) * (RADIUS * 0.55));
 
             ItemStack stack = getWeaponStack(i);
 
+            // 用整数倍 2.0f 缩放，保证像素清晰不糊
             graphics.pose().pushMatrix();
             graphics.pose().translate(iconX, iconY + 2);
-            graphics.pose().scale(1.5f, 1.5f);
+            graphics.pose().scale(2.0f, 2.0f);
             graphics.item(stack, -8, -8);
             graphics.itemDecorations(this.font, stack, -8, -8);
             graphics.pose().popMatrix();
@@ -113,54 +125,53 @@ public class WeaponSwitchScreen extends Screen {
         }
     }
 
-    private void drawWheel(GuiGraphicsExtractor graphics, int cx, int cy, int hoveredSector) {
+    private void drawSmoothWheel(GuiGraphicsExtractor graphics, int cx, int cy, int hoveredSector) {
         final int color0 = (hoveredSector == 0) ? 0xFFFFFFFF : 0x80000000;
         final int color1 = (hoveredSector == 1) ? 0xFFFFFFFF : 0x80000000;
         final int color2 = (hoveredSector == 2) ? 0xFFFFFFFF : 0x80000000;
 
         double sqrt3 = Math.sqrt(3.0);
 
-        for (int row = -RADIUS; row < RADIUS; row++) {
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(cx, cy);
+        graphics.pose().scale(SUB, SUB);
+
+        int R = R_SCALED;
+
+        for (int row = -R; row < R; row++) {
             double yOff = row + 0.5;
-            double hx = Math.sqrt(RADIUS * RADIUS - yOff * yOff);
+            double hx = Math.sqrt((double) R * R - yOff * yOff);
             if (hx <= 0) continue;
 
-            int y = cy + row;
-            double xL = cx - hx;
-            double xR = cx + hx;
+            double xL = -hx;
+            double xR = hx;
 
             if (yOff <= 0) {
-                // 上半部：左 SAR-09(扇区2)，右 SAR-07(扇区0)
-                fillSpanAA(graphics, y, xL, cx, color2, true, false);
-                fillSpanAA(graphics, y, cx, xR, color0, false, true);
+                // 上半圆：左扇区 2，右扇区 0
+                fillSpanAA(graphics, row, xL, 0, color2, true, false);
+                fillSpanAA(graphics, row, 0, xR, color0, false, true);
             } else {
-                // 下半部：中间 SAR-08(扇区1)，两侧 SAR-09 / SAR-07
+                // 下半圆：中间扇区 1，两侧扇区 2 / 0
                 double boundary = sqrt3 * yOff;
 
                 if (boundary >= hx) {
-                    fillSpanAA(graphics, y, xL, xR, color1, true, true);
+                    fillSpanAA(graphics, row, xL, xR, color1, true, true);
                 } else {
-                    double xBLeft = cx - boundary;
-                    double xBRight = cx + boundary;
+                    int splitLeft = (int) Math.round(-boundary);
+                    int splitRight = (int) Math.round(boundary);
 
-                    // 内部分界取整避免重叠
-                    int splitLeft = (int) Math.round(xBLeft);
-                    int splitRight = (int) Math.round(xBRight);
-
-                    int outerLeft = (int) Math.ceil(xL);
-                    int outerRight = (int) Math.floor(xR);
-
-                    fillSpanAA(graphics, y, xL, splitLeft, color2, true, false);
+                    fillSpanAA(graphics, row, xL, splitLeft, color2, true, false);
                     if (splitRight > splitLeft) {
-                        graphics.fill(splitLeft, y, splitRight, y + 1, color1);
+                        graphics.fill(splitLeft, row, splitRight, row + 1, color1);
                     }
-                    fillSpanAA(graphics, y, splitRight, xR, color0, false, true);
+                    fillSpanAA(graphics, row, splitRight, xR, color0, false, true);
                 }
             }
         }
+
+        graphics.pose().popMatrix();
     }
 
-    /** 两端带 1px 覆盖率抗锯齿的水平填充；内部分界不启用 AA 防止叠色 */
     private void fillSpanAA(GuiGraphicsExtractor graphics, int y, double x1, double x2,
                             int color, boolean aaLeft, boolean aaRight) {
         if (x2 <= x1) return;
@@ -178,7 +189,7 @@ public class WeaponSwitchScreen extends Screen {
         if (aaLeft) {
             int px = (int) Math.floor(x1);
             double cov = Math.min(1.0, Math.max(0.0, innerLeft - x1));
-            if (cov > 0.02) {
+            if (cov > 0.01) {
                 int a = (int) Math.round(alpha * cov);
                 graphics.fill(px, y, px + 1, y + 1, (a << 24) | rgb);
             }
@@ -187,7 +198,7 @@ public class WeaponSwitchScreen extends Screen {
         if (aaRight) {
             int px = (int) Math.floor(x2);
             double cov = Math.min(1.0, Math.max(0.0, x2 - innerRight));
-            if (cov > 0.02) {
+            if (cov > 0.01) {
                 int a = (int) Math.round(alpha * cov);
                 graphics.fill(px, y, px + 1, y + 1, (a << 24) | rgb);
             }
