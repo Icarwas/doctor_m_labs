@@ -2,6 +2,7 @@ package com.doctor_m_labs.client;
 
 import com.doctor_m_labs.client.input.ModKeyBindings;
 import com.doctor_m_labs.client.input.NgiwKeyHandler;
+import com.doctor_m_labs.client.network.ClientNetworkHandlers;
 import com.doctor_m_labs.client.screen.ATCLModificationSystemScreen;
 import com.doctor_m_labs.entities.ModEntities;
 import com.doctor_m_labs.menu.ModMenus;
@@ -15,7 +16,7 @@ public class Doctor_m_labsClient implements ClientModInitializer {
 	public void onInitializeClient() {
         ModKeyBindings.register();
         NgiwKeyHandler.register();
-
+        ClientNetworkHandlers.register();
         MenuScreens.register(
                 ModMenus.ATCL_MODIFICATION_SYSTEM_MENU,
                 ATCLModificationSystemScreen::new

@@ -21,7 +21,7 @@ public class NGIWLItem extends NGIW {
 
     public NGIWLItem(Item.Properties properties) {
         super(properties.rarity(Rarity.EPIC),
-                "SAR-09L",
+                "NGIW-09",
                 20f,
                 2.8f,
                 10000,
@@ -117,7 +117,7 @@ public class NGIWLItem extends NGIW {
         player.teleportTo(targetPos.x, targetPos.y, targetPos.z);
         player.fallDistance = 0f;
 
-        InvertScreenNetwork.sendInvertScreenPacket(player, 10);
+        InvertScreenNetwork.sendInvertScreenPacket(player, 20);
 
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0f, 1.0f);
