@@ -20,7 +20,7 @@ public class NGIWAItem extends NGIW {
 
     public NGIWAItem(Item.Properties properties) {
         super(properties.rarity(Rarity.EPIC),
-                "NGIW-08A",
+                "NGIW-08",
                 24f,
                 2.0f,
                 10000,

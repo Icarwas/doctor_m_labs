@@ -12,31 +12,55 @@ float luma(vec3 c) {
 
 void main() {
     vec2 uv = texCoord;
+    vec2 px = 1.0 / vec2(textureSize(InSampler, 0));
+
+    // ---- 轻微色散 ----
     vec2 centered = uv * 2.0 - 1.0;
     float dist = length(centered);
-
-    // 相位轻微色散/扭曲
-    vec2 dir = centered * 0.0018 * dist;
+    vec2 dir = centered * 0.0022 * dist;
     vec3 col;
     col.r = texture(InSampler, uv + dir).r;
     col.g = texture(InSampler, uv).g;
     col.b = texture(InSampler, uv - dir).b;
 
-    // 黑白 + 高对比
+    // ---- 保留暗部，只做对比度拉伸 ----
     float g = luma(col);
-    g = clamp((g - 0.5) * 1.55 + 0.5, 0.0, 1.0);
+    g = smoothstep(0.06, 0.92, g);
+    g = clamp((g - 0.5) * 1.25 + 0.5, 0.0, 1.0);
 
-    // 冷白/灰蓝相位色调
-    vec3 phase = mix(vec3(g), vec3(g * 0.88, g * 0.96, g * 1.06), 0.45);
+    // ---- 深海军蓝 → 冷白：相位配色 ----
+    vec3 darkC  = vec3(0.045, 0.075, 0.130);
+    vec3 lightC = vec3(0.860, 0.930, 1.000);
+    vec3 phase = mix(darkC, lightC, g);
 
-    // 边缘暗角
-    float vignette = smoothstep(1.25, 0.35, dist);
-    phase *= mix(0.42, 1.0, vignette);
+    // ---- Sobel 边缘 → 亮青色轮廓光 ----
+    float tl = luma(texture(InSampler, uv + px * vec2(-1.0, -1.0)).rgb);
+    float tc = luma(texture(InSampler, uv + px * vec2( 0.0, -1.0)).rgb);
+    float tr = luma(texture(InSampler, uv + px * vec2( 1.0, -1.0)).rgb);
+    float ml = luma(texture(InSampler, uv + px * vec2(-1.0,  0.0)).rgb);
+    float mr = luma(texture(InSampler, uv + px * vec2( 1.0,  0.0)).rgb);
+    float bl = luma(texture(InSampler, uv + px * vec2(-1.0,  1.0)).rgb);
+    float bc = luma(texture(InSampler, uv + px * vec2( 0.0,  1.0)).rgb);
+    float br = luma(texture(InSampler, uv + px * vec2( 1.0,  1.0)).rgb);
 
-    // 扫描线与轻微闪烁
-    float scan = 0.94 + 0.06 * sin(uv.y * 900.0);
-    float flicker = 0.98 + 0.02 * sin(uv.y * 40.0 + uv.x * 30.0);
-    phase *= scan * flicker;
+    float gx = -tl - 2.0 * ml - bl + tr + 2.0 * mr + br;
+    float gy = -tl - 2.0 * tc - tr + bl + 2.0 * bc + br;
+    float edge = clamp(length(vec2(gx, gy)), 0.0, 1.0);
+
+    float rim = smoothstep(0.12, 0.60, edge);
+    phase += vec3(0.35, 0.55, 0.85) * rim * 0.80;
+
+    // ---- 高光外扩 ----
+    float bright = smoothstep(0.62, 1.0, g);
+    phase += vec3(0.55, 0.75, 1.00) * bright * 0.30;
+
+    // ---- 蓝色暗角 ----
+    float vig = smoothstep(1.50, 0.30, dist);
+    phase *= mix(vec3(0.35, 0.42, 0.55), vec3(1.0), vig);
+
+    // ---- 扫描线（按实际分辨率）----
+    float scan = 0.97 + 0.03 * sin(uv.y * textureSize(InSampler, 0).y * 3.14159);
+    phase *= scan;
 
     fragColor = vec4(phase, 1.0);
 }
