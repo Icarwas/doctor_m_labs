@@ -5,6 +5,7 @@ import com.doctor_m_labs.item.ngiw.NGIW;
 import com.doctor_m_labs.item.ngiw.NGIWAItem;
 import com.doctor_m_labs.item.ngiw.NGIWHItem;
 import com.doctor_m_labs.item.ngiw.NGIWLItem;
+import com.doctor_m_labs.menu.ATCLModificationHelper;
 import com.doctor_m_labs.menu.ATCLModificationSystemMenu;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -27,6 +28,7 @@ public final class ModNetworking {
         PayloadTypeRegistry.serverboundPlay().register(WeaponSwitchPayload.TYPE, WeaponSwitchPayload.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(InvertScreenPayload.TYPE, InvertScreenPayload.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(OpenAtclPayload.TYPE, OpenAtclPayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(AtclModuleActionPayload.TYPE, AtclModuleActionPayload.STREAM_CODEC);
 
         ServerPlayNetworking.registerGlobalReceiver(NgiwActionPayload.TYPE, (payload, context) -> {
             ServerPlayer player = context.player();
@@ -40,6 +42,13 @@ public final class ModNetworking {
                     ngiw.onCorePressed(player, stack);
                 }
             });
+        });
+
+        ServerPlayNetworking.registerGlobalReceiver(AtclModuleActionPayload.TYPE, (payload, context) -> {
+            ServerPlayer player = context.player();
+            context.server().execute(() ->
+                    ATCLModificationHelper.handleAction(player, payload.slot(), payload.moduleId(), payload.remove())
+            );
         });
 
         ServerPlayNetworking.registerGlobalReceiver(NgiwSwitchPayload.TYPE, (payload, context) -> {

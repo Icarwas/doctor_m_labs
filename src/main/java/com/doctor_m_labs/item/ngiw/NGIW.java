@@ -352,6 +352,9 @@ public abstract class NGIW extends Item implements SwitchableItem {
             removeAtclAttackSpeedAttribute(player);
             return;
         }
+        if (player.containerMenu instanceof com.doctor_m_labs.menu.ATCLModificationSystemMenu) {
+            player.containerMenu.broadcastChanges();
+        }
 
         boolean isBlocking = player.isShiftKeyDown() &&
                 (player.getMainHandItem() == stack || player.getOffhandItem() == stack);
@@ -397,6 +400,10 @@ public abstract class NGIW extends Item implements SwitchableItem {
             }
         } else if (isMainHand && !isCoreActive(stack)) {
             removeCoreAttributes(player);
+        }
+
+        if (!level.isClientSide() && player.containerMenu instanceof com.doctor_m_labs.menu.ATCLModificationSystemMenu) {
+            player.containerMenu.broadcastChanges();
         }
     }
 
@@ -549,6 +556,14 @@ public abstract class NGIW extends Item implements SwitchableItem {
         root.put(NGIW_TAG, ngiw);
         writeRootTag(stack, root);
         return true;
+    }
+
+    public float getBaseDamage() {
+        return baseDamage;
+    }
+
+    public float getBaseAttackSpeed() {
+        return baseAttackSpeed;
     }
 
     // ========== 击杀事件 ==========

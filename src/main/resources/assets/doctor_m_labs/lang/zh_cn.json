@@ -31,6 +31,8 @@
   "message.doctor_m.ngiw.core_low_energy": "能量不足以维持剑核心，至少需要 800 能量",
 
   "message.doctor_m_labs.atcl.require_ngiw": "无法打开操作界面，需要 NGIW 系列武器.",
+  "message.doctor_m_labs.atcl.module_occupied": "该模块已安装在其它槽位",
+  "message.doctor_m_labs.atcl.slot_has_other": "此槽位已有其它模块，请先拆除",
 
   "gui.doctor_m_labs.atcl.terminal": "A.T.C.L 改装系统",
   "gui.doctor_m_labs.atcl.modules": "模块",
@@ -39,6 +41,14 @@
   "gui.doctor_m_labs.atcl.extra_regen": "回能加成: +%d/s",
   "gui.doctor_m_labs.atcl.extra_damage": "伤害加成: %d",
   "gui.doctor_m_labs.atcl.no_weapon": "未检测到武器",
+  "gui.doctor_m_labs.atcl.empty_slot": "空槽位",
+  "gui.doctor_m_labs.atcl.select_module": "选择模块",
+  "gui.doctor_m_labs.atcl.core_bonus": "能量上限加成: +%d",
+  "gui.doctor_m_labs.atcl.re_bonus": "回能加成: +%d/s",
+  "gui.doctor_m_labs.atcl.damage_bonus": "伤害加成: +%d (当前 %d / 上限 %d)",
+  "gui.doctor_m_labs.atcl.speed_bonus": "攻速加成: +%s",
+  "gui.doctor_m_labs.atcl.highland_effect": "核心开启击杀回能 +80",
+  "gui.doctor_m_labs.atcl.cooling_effect": "核心冷却缩短至 30 秒",
 
   "item.doctor_m_labs.atcl_power_core": "A.T.C.L 能量核心",
   "item.doctor_m_labs.atcl_power_re": "A.T.C.L 能量恢复提升模块",
