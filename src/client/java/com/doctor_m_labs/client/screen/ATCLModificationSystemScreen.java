@@ -62,29 +62,28 @@ public class ATCLModificationSystemScreen extends AbstractContainerScreen<ATCLMo
         return mx >= x && mx <= x + w && my >= y && my <= y + h;
     }
 
-    /** 进度条填充色 */
+    /** 低饱和工业风填充色 */
     private int getBarColor(String modIdStr) {
         Identifier id = Identifier.tryParse(modIdStr);
-        if (id == null) return 0xFF475569;
-        if (ATCLModificationHelper.CORE_ID.equals(id)) return 0xFF16A34A;
-        if (ATCLModificationHelper.RE_ID.equals(id)) return 0xFFA855F7;
-        if (ATCLModificationHelper.DAMAGE_ID.equals(id)) return 0xFFDC2626;
-        if (ATCLModificationHelper.SPEED_ID.equals(id)) return 0xFF2563EB;
+        if (id == null) return 0xFF4B5563;
+        if (ATCLModificationHelper.CORE_ID.equals(id)) return 0xFF3A8F55;
+        if (ATCLModificationHelper.RE_ID.equals(id)) return 0xFF8556A6;
+        if (ATCLModificationHelper.DAMAGE_ID.equals(id)) return 0xFFB84A43;
+        if (ATCLModificationHelper.SPEED_ID.equals(id)) return 0xFF3E6D9C;
         if (ATCLModificationHelper.HIGHLAND_ID.equals(id)
-                || ATCLModificationHelper.COOLING_ID.equals(id)) return 0xFFEAB308;
-        return 0xFF475569;
+                || ATCLModificationHelper.COOLING_ID.equals(id)) return 0xFFB89332;
+        return 0xFF4B5563;
     }
 
-    /** 文字颜色：和旧版一致，但在浅灰渐变上稍微压深保证可读 */
     private int getTextColor(String modIdStr) {
         Identifier id = Identifier.tryParse(modIdStr);
         if (id == null) return 0xFF555555;
-        if (ATCLModificationHelper.CORE_ID.equals(id)) return 0xFF007A00;
-        if (ATCLModificationHelper.RE_ID.equals(id)) return 0xFF990099;
-        if (ATCLModificationHelper.DAMAGE_ID.equals(id)) return 0xFFCC0000;
-        if (ATCLModificationHelper.SPEED_ID.equals(id)) return 0xFF004E9A;
+        if (ATCLModificationHelper.CORE_ID.equals(id)) return 0xFF1E6B3A;
+        if (ATCLModificationHelper.RE_ID.equals(id)) return 0xFF663D82;
+        if (ATCLModificationHelper.DAMAGE_ID.equals(id)) return 0xFF992B26;
+        if (ATCLModificationHelper.SPEED_ID.equals(id)) return 0xFF254D75;
         if (ATCLModificationHelper.HIGHLAND_ID.equals(id)
-                || ATCLModificationHelper.COOLING_ID.equals(id)) return 0xFFAA7700;
+                || ATCLModificationHelper.COOLING_ID.equals(id)) return 0xFF7D621A;
         return 0xFF333333;
     }
 
@@ -93,13 +92,44 @@ public class ATCLModificationSystemScreen extends AbstractContainerScreen<ATCLMo
         g.text(this.font, text, cx - w / 2, y, color, false);
     }
 
+    /** 内凹仪表槽 + 分段刻度进度条 */
+    private void drawProgressBar(GuiGraphicsExtractor g, int x, int y, int w, int h,
+                                 double progress, boolean active, int barColor) {
+        // 外框与轨道
+        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xFF434A54);
+        g.fill(x, y, x + w, y + h, 0xFF23272E);
+        g.fill(x, y, x + w, y + 1, 0xFF14171C); // 顶部内阴影
+
+        int fillW = (int) Math.round(w * Math.max(0.0, Math.min(1.0, progress)));
+        if (active && fillW > 0) {
+            // 主体填充
+            g.fill(x, y, x + fillW, y + h, barColor);
+            // 轻微上下明暗分层，替代刺眼白高光
+            g.fill(x, y + 1, x + fillW, y + h / 2, 0x18FFFFFF);
+            g.fill(x, y + h - 2, x + fillW, y + h, 0x22000000);
+            // 末端 1px 亮边
+            if (fillW >= 2) {
+                g.fill(x + fillW - 1, y + 1, x + fillW, y + h - 1, 0x66FFFFFF);
+            }
+        }
+
+        // 20% 刻度线，营造仪表感
+        for (int i = 1; i < 10; i++) {
+            int tx = x + (w * i) / 10;
+            g.fill(tx, y + 1, tx + 1, y + h - 1, 0x44000000);
+        }
+
+        // 外侧底线高光
+        g.fill(x, y + h, x + w, y + h + 1, 0x33FFFFFF);
+    }
+
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         int x = this.leftPos;
         int y = this.topPos;
 
-        // 旧版风格浅灰渐变面板，无红色外框
-        g.fillGradient(x, y, x + this.imageWidth, y + this.imageHeight, 0xFFF2F2F2, 0xFFB2B6BD);
+        // 旧版风格浅灰渐变面板
+        g.fillGradient(x, y, x + this.imageWidth, y + this.imageHeight, 0xFFE9ECEF, 0xFFB8BEC7);
         drawBorder(g, x, y, this.imageWidth, this.imageHeight, 0xFF111111);
         g.fill(x + 1, y + 1, x + this.imageWidth - 1, y + 2, 0x55FFFFFF);
 
@@ -113,30 +143,30 @@ public class ATCLModificationSystemScreen extends AbstractContainerScreen<ATCLMo
 
         int barX = x + 48;
         int barW = this.imageWidth - 62;
-        int barH = 8;
+        int barH = 7;
 
         for (int i = 0; i < 5; i++) {
             int rowY = y + 14 + i * ROW_HEIGHT;
             int slotX = x + 14;
             int slotY = rowY + 4;
 
-            // 轻微分隔线，替代厚重的行底卡
             if (i > 0) {
-                g.fill(x + 10, rowY - 3, x + this.imageWidth - 10, rowY - 2, 0x33000000);
+                g.fill(x + 10, rowY - 3, x + this.imageWidth - 10, rowY - 2, 0x2A000000);
+                g.fill(x + 10, rowY - 2, x + this.imageWidth - 10, rowY - 1, 0x1AFFFFFF);
             }
 
-            // 黑色槽位
-            g.fill(slotX - 1, slotY - 1, slotX + SLOT_SIZE + 1, slotY + SLOT_SIZE + 1, 0xFF333333);
-            g.fill(slotX, slotY, slotX + SLOT_SIZE, slotY + SLOT_SIZE, 0xFF111111);
-            drawBorder(g, slotX, slotY, SLOT_SIZE, SLOT_SIZE, 0xFF000000);
+            // 槽位
+            g.fill(slotX - 1, slotY - 1, slotX + SLOT_SIZE + 1, slotY + SLOT_SIZE + 1, 0xFF434A54);
+            g.fill(slotX, slotY, slotX + SLOT_SIZE, slotY + SLOT_SIZE, 0xFF14181F);
+            drawBorder(g, slotX, slotY, SLOT_SIZE, SLOT_SIZE, 0xFF0B0E12);
 
             String modIdStr = ATCLModificationHelper.getSlotModuleId(ngiwNbt, i);
             int modCount = ATCLModificationHelper.getSlotModuleCount(ngiwNbt, i);
 
             if (selectedSlot == i) {
-                drawBorder(g, slotX - 2, slotY - 2, SLOT_SIZE + 4, SLOT_SIZE + 4, 0xFFFFAA00);
+                drawBorder(g, slotX - 2, slotY - 2, SLOT_SIZE + 4, SLOT_SIZE + 4, 0xFFD99B26);
             } else if (isHover(mouseX, mouseY, slotX, slotY, SLOT_SIZE, SLOT_SIZE)) {
-                drawBorder(g, slotX - 2, slotY - 2, SLOT_SIZE + 4, SLOT_SIZE + 4, 0xFF00BFFF);
+                drawBorder(g, slotX - 2, slotY - 2, SLOT_SIZE + 4, SLOT_SIZE + 4, 0xFF4FA3D1);
             }
 
             double progress = 0.0;
@@ -185,19 +215,10 @@ public class ATCLModificationSystemScreen extends AbstractContainerScreen<ATCLMo
                 }
             }
 
-            // 进度条
             int barY = rowY + 20;
-            g.fill(barX - 1, barY - 1, barX + barW + 1, barY + barH + 1, 0xFF3A3F47);
-            g.fill(barX, barY, barX + barW, barY + barH, 0xFF23272E);
+            drawProgressBar(g, barX, barY, barW, barH, progress, hasModule,
+                    hasModule ? getBarColor(modIdStr) : 0xFF4B5563);
 
-            int fillW = (int) Math.round(barW * progress);
-            if (fillW > 0 && hasModule) {
-                int barColor = getBarColor(modIdStr);
-                g.fill(barX, barY, barX + fillW, barY + barH, barColor);
-                g.fill(barX, barY, barX + fillW, barY + 2, 0x44FFFFFF);
-            }
-
-            // 文字直接画在进度条上方，无阴影、无胶囊底
             int textColor = hasModule ? getTextColor(modIdStr) : 0xFF555555;
             drawCenteredText(g, lineText, barX + barW / 2, rowY + 3, textColor);
         }
