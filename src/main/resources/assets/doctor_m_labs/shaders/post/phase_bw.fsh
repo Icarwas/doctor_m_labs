@@ -59,8 +59,6 @@ void main() {
     phase *= mix(vec3(0.35, 0.42, 0.55), vec3(1.0), vig);
 
     // ---- 扫描线（按实际分辨率）----
-    float scan = 0.97 + 0.03 * sin(uv.y * textureSize(InSampler, 0).y * 3.14159);
-    phase *= scan;
 
     fragColor = vec4(phase, 1.0);
 }
