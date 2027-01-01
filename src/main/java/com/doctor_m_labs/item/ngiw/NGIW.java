@@ -211,7 +211,7 @@ public abstract class NGIW extends Item implements SwitchableItem {
     public int getCurrentCoreCooldown(ItemStack stack) {
         String specialModule = getOrCreateNGIWNbt(stack)
                 .getStringOr("atcl_special_module", "");
-        if (specialModule.equals("doctor_m:atcl_cooling_modified_model")) {
+        if (specialModule.equals("doctor_m_labs:atcl_cooling_module")) {
             return 600;
         }
         return getMaxCoreCooldownTicks(stack);
@@ -487,7 +487,7 @@ public abstract class NGIW extends Item implements SwitchableItem {
         tooltip.accept(Component.translatable(
                 "message.doctor_m.ngiw." + variantId.toLowerCase().replace("-", "_") + "_detail"));
 
-        tooltip.accept(Component.translatable("message.doctor_m.tip.not.done"));
+        tooltip.accept(Component.translatable("message.doctor_m.tip.not_done"));
     }
 
     // ========== 模块读写 ==========
@@ -568,7 +568,7 @@ public abstract class NGIW extends Item implements SwitchableItem {
                             String specialModule = ngiw.getOrCreateNGIWNbt(stack)
                                     .getStringOr("atcl_special_module", "");
 
-                            if (specialModule.equals("doctor_m:atcl_high_land_model")
+                            if (specialModule.equals("doctor_m_labs:atcl_high_land_module")
                                     && ngiw.isCoreActive(stack)) {
                                 ngiw.addEnergy(stack, 80);
                                 player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
