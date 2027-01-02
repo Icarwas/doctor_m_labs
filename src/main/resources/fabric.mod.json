@@ -3,15 +3,19 @@
 	"id": "doctor_m_labs",
 	"version": "${version}",
 	"name": "doctor_m_labs",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"description": "DOCTORM-Labs,an official 26.3 part of DOCTORM-2",
 	"authors": [
-		"Me!"
+		"Smallmoss233(original author)",
+        "Icarwas",
+        "Tianx",
+        "Icemoon492",
+        "Kilin_Mus"
 	],
 	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
+		"homepage": "https://github.com/Icarwas/doctor_m_labs",
+		"sources": "https://github.com/Icarwas/doctor_m_labs"
 	},
-	"license": "CC0-1.0",
+	"license": "MIT",
 	"icon": "assets/doctor_m_labs/icon.png",
 	"environment": "*",
 	"entrypoints": {
